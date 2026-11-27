@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Chat Bot</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <div class="js-container"></div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script src="https://unpkg.com/supersimpledev@8.6.4/chatbot.js"></script>
+
+    <script type="text/babel">
+        //ChatInput component
+        function ChatInput({chatMessages, setChatMessages}){
+
+            const [inputText, setInputText] = React.useState('');
+
+            function saveInputText(event){
+                setInputText(event.target.value);
+            }
+            
+            function sendMessage() {
+
+                const newChatMessages = [...chatMessages,
+                    {
+                        message: inputText,
+                        sender: "user",
+                        id: crypto.randomUUID()
+                    }
+                ]
+
+                 setChatMessages(newChatMessages); 
+
+                const response = Chatbot.getResponse(inputText);
+                setChatMessages([...newChatMessages,
+                    {
+                        message: response,
+                        sender: "robot",
+                        id: crypto.randomUUID()
+                    }
+                ]
+                ); 
+
+                setInputText(''); // Clear the input field after sending the message
+            }
+
+            return (
+                <div className="chat-input-container">
+                    <input 
+                            type="text" 
+                            placeholder="Send a message to Chatbot" 
+                            onChange={saveInputText}
+                            value={inputText}
+                            className="chat-input"
+                            />
+                    <button onClick={sendMessage}
+                            className="send-button"
+                            >Send</button>
+                </div>
+            );
+        }
+
+        //ChatMessage component
+        function ChatMessage({message, sender, id}){ 
+            return (
+                <div className={sender === "user" ? "user-message" : "robot-message"}>
+                    {sender === "robot" && (
+                        <img src="robot_profile.png" alt="user" 
+                        style={{width: "85px", height: "85px"}} />
+                    )}
+
+                    <div className="message-text">
+                        {message}
+                    </div>
+
+                    {sender === "user" && (
+                        <img src="user.png" alt="robot" 
+                        style={{width: "85px", height: "85px"}} />
+                    )}
+                </div>
+            );
+        }
+
+        //chatMessages array
+        function ChatMessages({chatMessages}){
+            const chatMessagesEndRef = React.useRef();
+
+            React.useEffect(() => {
+                const containerElem = chatMessagesEndRef.current;
+                if (containerElem) {
+                    containerElem.scrollTop = containerElem.scrollHeight;
+                }
+            }, [chatMessages]);
+
+            return (<div className="chat-messages-container" ref={chatMessagesEndRef}>
+                {chatMessages.map((chatMessage) => {
+                            return (
+                                <ChatMessage 
+                                    message={chatMessage.message} 
+                                    sender={chatMessage.sender} 
+                                    key={chatMessage.id}
+                                />
+                            );}
+                        )}
+            </div>)
+        }
+
+        //display the component
+        function App(){
+            
+           //distucturing 
+           const [chatMessages, setChatMessages] = React.useState([{
+                message: "Hello chatbot",
+                sender: "user",
+                id: 'id1'
+            }, {
+                message: "Hello! How can I help you?",
+                sender: "robot",
+                id: 'id2'
+            }, {
+                message: "can you get mee todays date?",
+                sender: "user",
+                id: 'id3'
+            }, {
+                message: "Today is September",
+                sender: "robot",
+                id: 'id4'
+            }]);
+            return (
+                <div className="app-container">
+                    <ChatMessages chatMessages={chatMessages} setChatMessages={setChatMessages} />
+                    <ChatInput chatMessages={chatMessages} setChatMessages={setChatMessages} />
+                </div>);
+        }
+
+      const container = document.querySelector('.js-container');
+      ReactDOM.createRoot(container).render(<App />);
+    </script>
+  </body>
+</html>
